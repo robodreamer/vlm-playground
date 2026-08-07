@@ -11,11 +11,11 @@ import torch
 import transformers
 
 from .fixtures import create_cases
-from .runner import MODEL_ALIASES, InferenceResult, QwenRunner, resolve_model
+from .runner import MODEL_ALIASES, InferenceResult, VLMRunner, resolve_model
 
 
 def _parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(description="Run local Qwen3-VL image tests")
+    parser = argparse.ArgumentParser(description="Run local vision-language model image tests")
     subparsers = parser.add_subparsers(dest="command", required=True)
 
     subparsers.add_parser("info", help="Show runtime and model information")
@@ -24,7 +24,7 @@ def _parser() -> argparse.ArgumentParser:
     fixtures.add_argument("--output-dir", type=Path, default=Path("artifacts/fixtures"))
 
     bench = subparsers.add_parser("bench", help="Benchmark one or more checkpoints")
-    bench.add_argument("--models", nargs="+", default=["2b", "4b"])
+    bench.add_argument("--models", nargs="+", default=["qwen3-vl-2b", "qwen3-vl-4b"])
     bench.add_argument(
         "--cases",
         nargs="+",
@@ -37,7 +37,7 @@ def _parser() -> argparse.ArgumentParser:
     ask = subparsers.add_parser("ask", help="Ask a question about a local image")
     ask.add_argument("image", type=Path)
     ask.add_argument("prompt")
-    ask.add_argument("--model", default="4b")
+    ask.add_argument("--model", default="qwen3-vl-4b")
     _add_generation_options(ask)
     return parser
 
@@ -80,8 +80,9 @@ def _hardware_info() -> dict[str, object]:
 def _print_info() -> None:
     print(json.dumps(_hardware_info(), indent=2))
     print("\nModel aliases:")
+    alias_width = max(map(len, MODEL_ALIASES))
     for alias, model in MODEL_ALIASES.items():
-        print(f"  {alias:>2}  {model}")
+        print(f"  {alias:>{alias_width}}  {model}")
 
 
 def _print_result(result: InferenceResult) -> None:
@@ -115,7 +116,7 @@ def _run_bench(args: argparse.Namespace) -> int:
     }
 
     for requested_model in args.models:
-        runner = QwenRunner(requested_model, args.dtype)
+        runner = VLMRunner(requested_model, args.dtype)
         print(f"\nLoading {runner.model_id} ...", flush=True)
         try:
             runner.load()
@@ -161,7 +162,7 @@ def _run_bench(args: argparse.Namespace) -> int:
 def _run_ask(args: argparse.Namespace) -> int:
     if not args.image.is_file():
         raise SystemExit(f"Image not found: {args.image}")
-    runner = QwenRunner(args.model, args.dtype)
+    runner = VLMRunner(args.model, args.dtype)
     print(f"Loading {runner.model_id} ...", flush=True)
     try:
         runner.load()

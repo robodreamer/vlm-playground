@@ -18,9 +18,17 @@ if TYPE_CHECKING:
 
 
 MODEL_ALIASES = {
-    "2b": "Qwen/Qwen3-VL-2B-Instruct",
-    "4b": "Qwen/Qwen3-VL-4B-Instruct",
-    "8b": "Qwen/Qwen3-VL-8B-Instruct",
+    "qwen3-vl-2b": "Qwen/Qwen3-VL-2B-Instruct",
+    "qwen3-vl-4b": "Qwen/Qwen3-VL-4B-Instruct",
+    "qwen3-vl-8b": "Qwen/Qwen3-VL-8B-Instruct",
+    "gemma4-e2b": "google/gemma-4-E2B-it",
+    "gemma4-e4b": "google/gemma-4-E4B-it",
+}
+
+LEGACY_MODEL_ALIASES = {
+    "2b": MODEL_ALIASES["qwen3-vl-2b"],
+    "4b": MODEL_ALIASES["qwen3-vl-4b"],
+    "8b": MODEL_ALIASES["qwen3-vl-8b"],
 }
 
 
@@ -40,7 +48,8 @@ class InferenceResult:
 
 
 def resolve_model(model: str) -> str:
-    return MODEL_ALIASES.get(model.lower(), model)
+    alias = model.lower()
+    return MODEL_ALIASES.get(alias, LEGACY_MODEL_ALIASES.get(alias, model))
 
 
 def resolve_dtype(name: str) -> torch.dtype:
@@ -65,7 +74,7 @@ def score_response(case: BenchmarkCase, response: str) -> bool | None:
     return None
 
 
-class QwenRunner:
+class VLMRunner:
     def __init__(self, model_id: str, dtype_name: str = "auto") -> None:
         self.model_id = resolve_model(model_id)
         self.dtype = resolve_dtype(dtype_name)
@@ -75,7 +84,7 @@ class QwenRunner:
 
     def load(self) -> None:
         started = time.perf_counter()
-        self.processor = AutoProcessor.from_pretrained(self.model_id)
+        self.processor = AutoProcessor.from_pretrained(self.model_id, padding_side="left")
         self.model = AutoModelForImageTextToText.from_pretrained(
             self.model_id,
             dtype=self.dtype,
@@ -94,14 +103,24 @@ class QwenRunner:
         return [str(self.model.device)]
 
     def generate(
-        self, image_path: Path, prompt: str, max_new_tokens: int
+        self,
+        image_source: Path | Image.Image,
+        prompt: str,
+        max_new_tokens: int,
+        *,
+        history: list[dict[str, str]] | None = None,
+        enable_thinking: bool = False,
     ) -> tuple[str, dict[str, float | int | None]]:
         if self.model is None or self.processor is None:
             raise RuntimeError("Load the model before generating")
 
-        with Image.open(image_path) as source_image:
-            image = source_image.convert("RGB")
-        messages = [
+        if isinstance(image_source, Image.Image):
+            image = image_source.convert("RGB")
+        else:
+            with Image.open(image_source) as source_image:
+                image = source_image.convert("RGB")
+        messages: list[dict[str, object]] = [dict(message) for message in history or []]
+        messages.append(
             {
                 "role": "user",
                 "content": [
@@ -109,13 +128,14 @@ class QwenRunner:
                     {"type": "text", "text": prompt},
                 ],
             }
-        ]
+        )
         inputs = self.processor.apply_chat_template(
             messages,
             tokenize=True,
             add_generation_prompt=True,
             return_dict=True,
             return_tensors="pt",
+            enable_thinking=enable_thinking,
         )
         inputs.pop("token_type_ids", None)
         inputs = inputs.to(self.model.device)
@@ -143,6 +163,17 @@ class QwenRunner:
             skip_special_tokens=True,
             clean_up_tokenization_spaces=False,
         )[0].strip()
+        try:
+            parsed = self.processor.parse_response(
+                generated[0],
+                prefix=inputs["input_ids"][0],
+            )
+            if isinstance(parsed, dict) and isinstance(parsed.get("content"), str):
+                response = parsed["content"].strip()
+        except (AttributeError, TypeError, ValueError):
+            # Not every compatible processor defines a response schema. Its decoded text
+            # remains the portable fallback used by the original Qwen-only runner.
+            pass
         peak_cuda_gib = None
         if torch.cuda.is_available():
             peak_cuda_gib = torch.cuda.max_memory_allocated() / (1024**3)

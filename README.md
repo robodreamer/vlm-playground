@@ -1,24 +1,28 @@
-# Qwen VLM Lab
+# VLM Model Experiment
 
-A compact local test bench for the official Qwen3-VL Instruct checkpoints. It compares
-model answers, generation latency, throughput, and peak CUDA memory on deterministic
-image tasks.
+A compact local test bench for open vision-language models. It compares model answers,
+generation latency, throughput, and peak CUDA memory on deterministic image tasks.
 
-See [RESULTS.md](RESULTS.md) for the initial measurements on this machine.
+See [RESULTS.md](RESULTS.md) for measurements on this machine.
 
-Qwen3-VL is Qwen's current dedicated vision-language family. This lab uses the Instruct
-variants for concise, deterministic evaluation; checkpoint IDs for compatible Thinking
-variants can also be passed directly.
+The built-in examples cover Qwen3-VL Instruct and Gemma 4 instruction-tuned checkpoints.
+Checkpoint IDs for other models compatible with Transformers' image-to-text auto classes
+can also be passed directly. Thinking is disabled through the chat template so the short,
+greedy benchmark runs stay deterministic and score only final answers.
 
-The default comparison uses:
+Available aliases:
 
-| Alias | Checkpoint | BF16 weight size (approx.) | Suggested use |
+| Alias | Checkpoint | BF16 memory (approx.) | Suggested use |
 | --- | --- | ---: | --- |
-| `2b` | `Qwen/Qwen3-VL-2B-Instruct` | 4.3 GB | Fast smoke tests |
-| `4b` | `Qwen/Qwen3-VL-4B-Instruct` | 8.9 GB | Quality/speed middle ground |
-| `8b` | `Qwen/Qwen3-VL-8B-Instruct` | 17.5 GB | Highest-quality dense model that fits a 24 GB GPU |
+| `qwen3-vl-2b` | `Qwen/Qwen3-VL-2B-Instruct` | 4.3 GB | Fast Qwen smoke tests |
+| `qwen3-vl-4b` | `Qwen/Qwen3-VL-4B-Instruct` | 8.9 GB | Qwen quality/speed middle ground |
+| `qwen3-vl-8b` | `Qwen/Qwen3-VL-8B-Instruct` | 17.5 GB | Largest listed Qwen model for a 24 GB GPU |
+| `gemma4-e2b` | `google/gemma-4-E2B-it` | 11.4 GB | Smaller Gemma 4 comparison |
+| `gemma4-e4b` | `google/gemma-4-E4B-it` | 17.9 GB | Stronger Gemma 4 model for a 24 GB GPU |
 
 Models are loaded one at a time. Downloads are cached by Hugging Face outside this repo.
+The Gemma figures are Google's BF16 inference-planning estimates, including 20% loading
+overhead; actual peak memory depends on the prompt and runtime.
 
 ## Setup
 
@@ -27,29 +31,35 @@ Blackwell GPUs.
 
 ```bash
 uv sync
-uv run qwen-vlm info
+uv run vlm-model-experiment info
 ```
 
 No Hugging Face token is required for these public checkpoints.
 
 ## Run the benchmark
 
-Run all three synthetic tasks against the two smaller checkpoints:
+Run all three synthetic tasks against the default Qwen checkpoints:
 
 ```bash
-uv run qwen-vlm bench --models 2b 4b
+uv run vlm-model-experiment bench
 ```
 
-Add the 8B model when you want the full local comparison:
+Compare both Gemma 4 sizes:
 
 ```bash
-uv run qwen-vlm bench --models 2b 4b 8b
+uv run vlm-model-experiment bench --models gemma4-e2b gemma4-e4b
+```
+
+Run a cross-family comparison:
+
+```bash
+uv run vlm-model-experiment bench --models qwen3-vl-4b gemma4-e2b
 ```
 
 Limit a quick smoke run to one model and one task:
 
 ```bash
-uv run qwen-vlm bench --models 2b --cases ocr
+uv run vlm-model-experiment bench --models gemma4-e2b --cases ocr
 ```
 
 Each run writes its fixtures and a timestamped JSON report under `artifacts/`. The
@@ -59,15 +69,79 @@ for qualitative comparison as well.
 ## Ask about your own image
 
 ```bash
-uv run qwen-vlm ask ./photo.jpg "Describe the image and transcribe any visible text." --model 4b
+uv run vlm-model-experiment ask ./photo.jpg \
+  "Describe the image and transcribe any visible text." --model gemma4-e2b
 ```
 
 Checkpoint IDs may be used in place of aliases:
 
 ```bash
-uv run qwen-vlm ask ./diagram.png "Explain this diagram." \
+uv run vlm-model-experiment ask ./diagram.png "Explain this diagram." \
   --model Qwen/Qwen3-VL-8B-Instruct
 ```
+
+The previous `qwen-vlm` command and short `2b`, `4b`, and `8b` aliases remain available
+for compatibility.
+
+## Interactive webcam app
+
+Install the optional web UI and launch Gemma 4 E2B:
+
+```bash
+uv sync --extra webapp
+uv run vlm-webcam --model gemma4-e2b
+```
+
+To try the next size up on a 24 GB GPU:
+
+```bash
+uv run vlm-webcam --model gemma4-e4b
+```
+
+The app opens `http://127.0.0.1:7860`. Click **Access Webcam**, allow browser camera access,
+then click **Start live monitor** and wait for **Camera ready** before using Ask. The
+WebRTC path processes the newest live frame and returns an annotated frame; it does not
+create or retain a video recording. Browsers require the initial user gesture, so the page
+cannot start the webcam automatically. Its model picker lists every built-in alias and
+accepts compatible Hugging Face checkpoint IDs. Loading a new selection unloads the old
+model first so only one checkpoint occupies GPU memory. The same app capabilities remain
+available for whichever model is selected. The initial model loads on the first VLM
+question; changing the dropdown loads the new selection immediately.
+
+- RF-DETR Nano draws real-time object boxes and drives the object counts, spatial heatmap,
+  detector FPS, and event log.
+- The selected VLM periodically narrates the scene in a dedicated panel below the camera;
+  its enable checkbox lives in that panel, the video remains unobstructed, and the
+  instruction and interval are adjustable. The panel reports startup and inference errors
+  directly instead of failing silently.
+- Change the **Active VLM** dropdown while the camera is live to unload the old checkpoint
+  and load the new one without interrupting the WebRTC detector stream.
+- Three questions are randomly sampled from a built-in scene-analysis pool. Click a
+  suggestion to ask it immediately on the latest frame, or resample the buttons.
+- Ask questions about the retained current webcam frame in a multi-turn visual
+  conversation. The app waits for a valid frame and reports camera readiness in the UI
+  instead of raising a server exception.
+- Manual answers appear only in the question conversation. If live narration is enabled,
+  it pauses while a manual question uses the model and resumes afterward; the two requests
+  never run through the model at the same time.
+
+It also includes OCR, object counting, spatial reasoning, and hazard-inspection prompts,
+plus thinking, token-limit, latency, throughput, and peak-VRAM controls/readouts. Webcam
+frames stay in the local browser/server path by default. If you bind to a non-localhost
+address, browsers generally require HTTPS for camera access; `--share` supplies a public
+Gradio tunnel, so use it only when that exposure is intentional.
+
+On the first detector-enabled frame, RF-DETR downloads its Nano checkpoint (about 350 MB)
+to `~/.roboflow/models/`; later launches use the cached copy. VLM weights use the Hugging
+Face cache. The detector and VLM are both lazy-loaded, and only the selected VLM is kept
+in memory.
+
+The screenshot-inspired `@measure_plan` demo was publicly described as RF-DETR plus Gemma
+4 running through Transformers.js, but I could not find its application source in the
+creator's public repositories. This implementation reproduces the useful interaction
+locally in Python. Two related open-source building blocks are
+[Roboflow RF-DETR](https://github.com/roboflow/rf-detr) and NVIDIA's more general
+[Live VLM WebUI](https://github.com/nvidia-ai-iot/live-vlm-webui).
 
 ## Useful options
 

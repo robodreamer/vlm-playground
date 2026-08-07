@@ -3,9 +3,9 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [project]
-name = "qwen-vlm-lab"
-version = "0.1.0"
-description = "A small, reproducible local benchmark for Qwen3-VL models"
+name = "vlm-model-experiment"
+version = "0.5.0"
+description = "A small, reproducible local benchmark for vision-language models"
 readme = "README.md"
 requires-python = ">=3.11"
 license = "MIT"
@@ -17,8 +17,17 @@ dependencies = [
   "transformers>=5.0,<6",
 ]
 
+[project.optional-dependencies]
+webapp = [
+  "fastrtc>=0.0.34,<0.1",
+  "gradio>=5.50,<6",
+  "rfdetr>=1.8.3,<2",
+]
+
 [project.scripts]
-qwen-vlm = "qwen_vlm_lab.cli:main"
+vlm-model-experiment = "vlm_model_experiment.cli:main"
+vlm-webcam = "vlm_model_experiment.webapp:main"
+qwen-vlm = "vlm_model_experiment.cli:main"
 
 [dependency-groups]
 dev = [

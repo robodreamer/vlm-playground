@@ -2,8 +2,8 @@ from pathlib import Path
 
 from PIL import Image
 
-from qwen_vlm_lab.fixtures import BenchmarkCase, create_cases
-from qwen_vlm_lab.runner import resolve_model, score_response
+from vlm_model_experiment.fixtures import BenchmarkCase, create_cases
+from vlm_model_experiment.runner import resolve_model, score_response
 
 
 def test_create_cases(tmp_path: Path) -> None:
@@ -43,5 +43,8 @@ def test_score_expected_number_uses_first_standalone_integer() -> None:
 
 
 def test_resolve_model_alias_or_passthrough() -> None:
+    assert resolve_model("qwen3-vl-4b") == "Qwen/Qwen3-VL-4B-Instruct"
     assert resolve_model("4B") == "Qwen/Qwen3-VL-4B-Instruct"
+    assert resolve_model("gemma4-e2b") == "google/gemma-4-E2B-it"
+    assert resolve_model("GEMMA4-E4B") == "google/gemma-4-E4B-it"
     assert resolve_model("some/model") == "some/model"
