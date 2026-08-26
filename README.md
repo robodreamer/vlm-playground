@@ -75,6 +75,27 @@ The command uses a 4K context by default so the quantized 27B model remains full
 24 GB GPU. Override it with `--context-tokens` when more memory is available. It reports
 Ollama's resident VRAM rather than PyTorch's peak allocation.
 
+### Visual detective: automatic crop-and-zoom
+
+Ask Qwen3.8 to investigate an image rather than merely caption it:
+
+```bash
+uv run vlm-model-experiment investigate ./photo.jpg \
+  "What detail best explains what is happening here?"
+```
+
+The first model pass selects up to two evidence regions using normalized coordinates.
+The lab draws those boxes, crops the regions, and supplies the full image plus zoomed
+crops to a second pass. The final answer cites `[R1]` and `[R2]`, while the annotated PNG
+and a JSON report are saved under `artifacts/investigations/`.
+
+This pattern is inspired by Qwen's official
+[vision tool-calling demo](https://github.com/QwenLM/Qwen-Agent), which includes zoom-in
+and image-search tools, and by llama.cpp's
+[multimodal server](https://github.com/ggml-org/llama.cpp/blob/master/docs/multimodal.md).
+The local version deliberately exposes only the safe crop tool; it does not execute code
+or browse the web.
+
 Limit a quick smoke run to one model and one task:
 
 ```bash
@@ -186,3 +207,19 @@ uv run pytest
 ```
 
 The repository code is MIT licensed. Model weights retain their upstream licenses.
+
+## More playground directions
+
+- **Video timeline detective:** extract key frames and build an event timeline. True
+  temporal encoding currently needs extra runtime work such as the community
+  [`llama-video`](https://github.com/Cobdog/llama-video) patch; naïvely sending frames is
+  only multi-image analysis.
+- **Screenshot-to-prototype loop:** have Qwen produce HTML from a UI screenshot, render it
+  locally, then ask the model to compare the render against the reference. This needs a
+  sandboxed preview boundary before enabling generated code execution.
+- **ComfyUI visual prompt critic:** pass images through Qwen3.8 to produce captions,
+  prompt rewrites, and structured quality checks, similar to community
+  [multimodal LLM nodes](https://github.com/KingManiya/ComfyUI-LLM-text-processor).
+- **Voice-and-vision field notebook:** pair the camera workflow with a small Qwen Omni or
+  Qwen ASR checkpoint. It is feasible, but two simultaneous models require deliberate
+  VRAM scheduling on this GPU.

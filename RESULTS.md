@@ -32,6 +32,14 @@ uv run vlm-model-experiment bench-ollama \
   --output artifacts/qwen3.8-27b-q4.json
 ```
 
+### Visual detective smoke test
+
+The two-pass crop-and-zoom example was tested on the chart fixture with the question
+“Which category has the tallest bar, and what is its value?” Qwen selected one tight
+region around BETA and a second comparison region around ALPHA/GAMMA. The final answer
+correctly returned `BETA, 50` and cited both regions. Planning took 15.99 seconds and the
+evidence-grounded answer took 4.42 seconds.
+
 ## Gemma 4 comparison
 
 Run on 2026-08-07 with a clean GPU. Both models were placed entirely on `cuda:0` and

@@ -1,11 +1,15 @@
 from __future__ import annotations
 
 import base64
+import io
 import json
 import time
 import urllib.error
 import urllib.request
 from dataclasses import asdict, dataclass
+from pathlib import Path
+
+from PIL import Image
 
 from .fixtures import BenchmarkCase
 from .runner import score_response
@@ -88,19 +92,35 @@ class OllamaVLMRunner:
                     return float(size_vram) / (1024**3)
         return None
 
-    def run_case(self, case: BenchmarkCase, max_new_tokens: int) -> OllamaInferenceResult:
-        image = base64.b64encode(case.image_path.read_bytes()).decode()
+    @staticmethod
+    def _encode_image(source: Path | Image.Image) -> str:
+        if isinstance(source, Path):
+            data = source.read_bytes()
+        else:
+            buffer = io.BytesIO()
+            source.convert("RGB").save(buffer, format="PNG")
+            data = buffer.getvalue()
+        return base64.b64encode(data).decode()
+
+    def chat(
+        self,
+        images: list[Path | Image.Image],
+        prompt: str,
+        *,
+        max_new_tokens: int = 256,
+        think: bool = False,
+    ) -> tuple[str, dict[str, object], float]:
         payload: dict[str, object] = {
             "model": self.model_id,
             "messages": [
                 {
                     "role": "user",
-                    "content": case.prompt,
-                    "images": [image],
+                    "content": prompt,
+                    "images": [self._encode_image(image) for image in images],
                 }
             ],
             "stream": False,
-            "think": False,
+            "think": think,
             "keep_alive": "5m",
             "options": {
                 "temperature": 0,
@@ -114,7 +134,12 @@ class OllamaVLMRunner:
         elapsed = time.perf_counter() - started
         message = response.get("message")
         answer = message.get("content", "") if isinstance(message, dict) else ""
-        answer = str(answer).strip()
+        return str(answer).strip(), response, elapsed
+
+    def run_case(self, case: BenchmarkCase, max_new_tokens: int) -> OllamaInferenceResult:
+        answer, response, elapsed = self.chat(
+            [case.image_path], case.prompt, max_new_tokens=max_new_tokens
+        )
         generated_tokens = int(response.get("eval_count", 0))
         eval_seconds = float(response.get("eval_duration", 0)) / 1e9
         return OllamaInferenceResult(

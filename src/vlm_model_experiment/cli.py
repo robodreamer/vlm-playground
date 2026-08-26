@@ -13,6 +13,7 @@ import transformers
 from .fixtures import create_cases
 from .ollama_runner import LATEST_QWEN_OLLAMA_ALIAS, OllamaInferenceResult, OllamaVLMRunner
 from .runner import MODEL_ALIASES, InferenceResult, VLMRunner, resolve_model
+from .visual_detective import investigate
 
 
 def _parser() -> argparse.ArgumentParser:
@@ -49,6 +50,16 @@ def _parser() -> argparse.ArgumentParser:
     ollama_bench.add_argument("--context-tokens", type=int, default=4096)
     ollama_bench.add_argument("--host", default="http://127.0.0.1:11434")
     ollama_bench.add_argument("--output", type=Path)
+
+    detective = subparsers.add_parser(
+        "investigate", help="Use Qwen3.8 to select, zoom, and cite visual evidence"
+    )
+    detective.add_argument("image", type=Path)
+    detective.add_argument("question")
+    detective.add_argument("--model", default=LATEST_QWEN_OLLAMA_ALIAS)
+    detective.add_argument("--context-tokens", type=int, default=4096)
+    detective.add_argument("--host", default="http://127.0.0.1:11434")
+    detective.add_argument("--output-dir", type=Path, default=Path("artifacts/investigations"))
 
     ask = subparsers.add_parser("ask", help="Ask a question about a local image")
     ask.add_argument("image", type=Path)
@@ -219,6 +230,25 @@ def _run_ollama_bench(args: argparse.Namespace) -> int:
     return 0
 
 
+def _run_investigation(args: argparse.Namespace) -> int:
+    if not args.image.is_file():
+        raise SystemExit(f"Image not found: {args.image}")
+    runner = OllamaVLMRunner(
+        args.model,
+        host=args.host,
+        context_tokens=args.context_tokens,
+    )
+    runner.check_model()
+    result = investigate(runner, args.image, args.question, args.output_dir)
+    print(result.answer)
+    print("\nSelected evidence:")
+    for index, region in enumerate(result.regions, start=1):
+        print(f"  R{index} {region.label}: {region.reason} {list(region.box)}")
+    print(f"\nAnnotated image: {result.annotated_image}")
+    print(f"Planning {result.planning_seconds:.2f}s · answering {result.answering_seconds:.2f}s")
+    return 0
+
+
 def _run_ask(args: argparse.Namespace) -> int:
     if not args.image.is_file():
         raise SystemExit(f"Image not found: {args.image}")
@@ -251,6 +281,8 @@ def main() -> int:
         return _run_bench(args)
     if args.command == "bench-ollama":
         return _run_ollama_bench(args)
+    if args.command == "investigate":
+        return _run_investigation(args)
     if args.command == "ask":
         return _run_ask(args)
     raise AssertionError(f"Unhandled command: {args.command}")
