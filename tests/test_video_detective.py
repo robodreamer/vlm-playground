@@ -24,6 +24,19 @@ def test_parse_timeline_preserves_unstructured_response_as_summary() -> None:
     assert events == ()
 
 
+def test_parse_timeline_repairs_missing_root_brace() -> None:
+    response = """```json
+    {"summary":"The cat approached.","events":[
+      {"time":"7.2s","event":"The cat filled the frame.","evidence":"F6"}
+    ]
+    ```"""
+
+    summary, events = parse_timeline(response)
+
+    assert summary == "The cat approached."
+    assert events[0].evidence == "F6"
+
+
 def test_build_storyboard_labels_each_frame() -> None:
     frames = [(0.0, Image.new("RGB", (160, 90), "red")), (1.5, Image.new("RGB", (160, 90), "blue"))]
 

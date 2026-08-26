@@ -36,6 +36,9 @@ class TimelineResult:
 
 def parse_timeline(response: str, *, limit: int = 8) -> tuple[str, tuple[TimelineEvent, ...]]:
     cleaned = re.sub(r"^```(?:json)?\s*|\s*```$", "", response.strip(), flags=re.IGNORECASE)
+    if cleaned.startswith("{") and cleaned.endswith("]"):
+        # Models occasionally complete the events array but omit the final root brace.
+        cleaned += "}"
     start, end = cleaned.find("{"), cleaned.rfind("}")
     if start == -1 or end < start:
         return response.strip(), ()

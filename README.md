@@ -105,12 +105,14 @@ uv sync --extra webapp
 uv run vlm-detective
 ```
 
-Open `http://127.0.0.1:7861`. The **Photo detective** starts with an original workshop
-mystery and shows Qwen's chosen crop regions beside its cited finding. The **Video
-timeline** starts with a short original security-camera scene, extracts evenly spaced
-frames, labels them with timestamps, and asks Qwen to produce a structured event timeline.
-Both tabs accept your own uploads, and their annotated images, storyboards, and JSON
-reports are saved under `artifacts/detective_lab/`.
+Open `http://127.0.0.1:7861`. The **Photo detective** includes an original workshop
+mystery plus real workshop and market photography, and shows Qwen's chosen crop regions
+beside its cited finding. The **Video timeline** includes an illustrated security-camera
+scene plus real cat and street-traffic clips, extracts evenly spaced frames, labels them
+with timestamps, and asks Qwen to produce a structured event timeline. Both tabs accept
+your own uploads, and their annotated images, storyboards, and JSON reports are saved
+under `artifacts/detective_lab/`. Source and license details live beside the
+[bundled media](src/vlm_model_experiment/assets/detective/README.md).
 
 The bundled clip deliberately uses a frame storyboard instead of claiming native video
 understanding. It works with stock Ollama and keeps the full timeline visible to the user;

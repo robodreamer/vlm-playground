@@ -15,6 +15,30 @@ PHOTO_QUESTION = "What most likely caused the blue paint spill, and what visual 
 VIDEO_QUESTION = (
     "Who moved the yellow parcel, where did it end up, and what knocked over the blue mug?"
 )
+PHOTO_EXAMPLES = (
+    (PHOTO_SAMPLE, PHOTO_QUESTION),
+    (
+        ASSETS / "real_workshop.jpg",
+        "What is the person doing, and which parts of the scene support your inference?",
+    ),
+    (
+        ASSETS / "fruit_stand.jpg",
+        "Which produce types dominate the display, and how are they spatially arranged?",
+    ),
+)
+VIDEO_EXAMPLES = (
+    (VIDEO_SAMPLE, VIDEO_QUESTION, 8),
+    (
+        ASSETS / "cat_approach.mp4",
+        "Build a timeline of the cat's behavior, including when it gets closest to the camera and what happens afterward.",
+        8,
+    ),
+    (
+        ASSETS / "street_traffic.mp4",
+        "Describe the dominant direction of vehicle movement and notable changes in traffic flow.",
+        10,
+    ),
+)
 
 
 def _photo_markdown(result: object) -> str:
@@ -100,9 +124,18 @@ def build_app(
             "<p>Follow clues in a photo or reconstruct events across a video timeline — locally.</p></div>"
         )
         gr.Markdown(
-            f"**Model:** `{runner.model_id}` · The bundled examples are original and redistributable. "
+            f"**Model:** `{runner.model_id}` · Bundled examples are original or Creative Commons. "
             "Video mode samples frames into a labeled storyboard; it is not native temporal encoding."
         )
+        with gr.Accordion("Sample sources and licenses", open=False):
+            gr.Markdown(
+                "Original workshop mystery and illustrated security clip: MIT · "
+                "[real workshop](https://commons.wikimedia.org/wiki/File:Man_in_a_messy_workshop_(Unsplash).jpg): CC0 · "
+                "[fruit stand](https://commons.wikimedia.org/wiki/File:Fruit_Stand_(43259059695).jpg): CC BY 2.0, Ella Olsson · "
+                "[cat approaching](https://commons.wikimedia.org/wiki/File:Cat_Jumpscare.webm): CC0, Panini! · "
+                "[street traffic](https://commons.wikimedia.org/wiki/File:Street_traffic.webm): CC BY 3.0, Editor. "
+                "Online samples were resized or transcoded; full details are included with the assets."
+            )
         with gr.Tabs():
             with gr.Tab("📷 Photo detective"):
                 with gr.Row():
@@ -120,9 +153,9 @@ def build_app(
                         with gr.Accordion("Raw investigation report", open=False):
                             photo_json = gr.JSON()
                 gr.Examples(
-                    examples=[[str(PHOTO_SAMPLE), PHOTO_QUESTION]],
+                    examples=[[str(path), question] for path, question in PHOTO_EXAMPLES],
                     inputs=[photo, photo_question],
-                    label="Bundled mystery",
+                    label="Bundled photo mysteries",
                 )
                 photo_run.click(
                     run_photo,
@@ -142,9 +175,12 @@ def build_app(
                         with gr.Accordion("Raw timeline report", open=False):
                             video_json = gr.JSON()
                 gr.Examples(
-                    examples=[[str(VIDEO_SAMPLE), VIDEO_QUESTION, 8]],
+                    examples=[
+                        [str(path), question, frame_total]
+                        for path, question, frame_total in VIDEO_EXAMPLES
+                    ],
                     inputs=[video, video_question, frame_count],
-                    label="Bundled security-camera mystery",
+                    label="Bundled timeline mysteries",
                 )
                 video_run.click(
                     run_video,
