@@ -8,9 +8,9 @@ A local, inspectable playground for open vision-language models: benchmark deter
 image tasks, investigate photos with cited crop-and-zoom evidence, reconstruct videos as
 timestamped storyboards, or narrate a live webcam with object detection.
 
-![Completed photo-evidence and video-timeline runs](docs/media/detective-demo.webp)
+![Qwen Visual Detective Lab interface](docs/media/detective-lab-overview.jpg)
 
-<p align="center"><em>Real outputs from a completed Qwen3.8-27B Q4 run—not a UI mockup. See <a href="docs/media/PROVENANCE.md">media provenance</a>.</em></p>
+<p align="center"><em>The actual local Gradio interface running Qwen3.8-27B Q4—not a UI mockup. See <a href="docs/media/PROVENANCE.md">media provenance</a>.</em></p>
 
 [Quick start](#quick-start) · [Modes](#what-you-can-run) · [Measured results](RESULTS.md) ·
 [Documentation](#documentation) · [Contributing](CONTRIBUTING.md)
@@ -40,6 +40,15 @@ timestamped storyboards, or narrate a live webcam with object detection.
 The current measurements were collected on Linux with an NVIDIA RTX PRO 5000 Blackwell
 Laptop GPU (23.42 GiB). CPU execution and other operating systems are not part of the
 tested support profile.
+
+## Completed investigations
+
+<p align="center">
+  <a href="docs/media/detective-photo-complete.jpg"><img src="docs/media/detective-photo-complete.jpg" alt="Completed photo investigation with cited evidence" width="49%"></a>
+  <a href="docs/media/detective-video-complete.jpg"><img src="docs/media/detective-video-complete.jpg" alt="Completed video timeline reconstruction" width="49%"></a>
+</p>
+
+<p align="center"><em>Click either capture for the full-size interface. These are completed local model runs captured from Chrome at commit <code>0512d84</code>.</em></p>
 
 ## Quick start
 
@@ -97,6 +106,10 @@ flowchart LR
 
 The model never receives an unmarked claim of native video understanding: the exact
 storyboard supplied to Qwen is displayed and saved beside its answer.
+
+![Completed photo-evidence and video-timeline artifacts](docs/media/detective-demo.webp)
+
+<p align="center"><em>The same completed runs as compact, inspectable output artifacts.</em></p>
 
 ## Requirements and downloads
 
