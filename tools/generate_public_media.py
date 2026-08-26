@@ -91,8 +91,8 @@ def social_card(photo: Image.Image) -> Image.Image:
     )
     canvas.paste(visual, (550, 0))
 
-    draw.text((48, 56), "VLM MODEL", fill="#60a5fa", font=font(25, bold=True))
-    draw.text((48, 92), "EXPERIMENT", fill="white", font=font(60, bold=True))
+    draw.text((48, 56), "VLM", fill="#60a5fa", font=font(25, bold=True))
+    draw.text((48, 92), "PLAYGROUND", fill="white", font=font(60, bold=True))
     draw.multiline_text(
         (48, 200),
         "Local vision-language\nreasoning with evidence\nyou can inspect.",

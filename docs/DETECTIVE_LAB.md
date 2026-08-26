@@ -25,7 +25,7 @@ available.
 CLI equivalent:
 
 ```bash
-uv run vlm-model-experiment investigate ./photo.jpg \
+uv run vlm-playground investigate ./photo.jpg \
   "What detail best explains what is happening here?"
 ```
 
@@ -45,7 +45,7 @@ effective detail.
 
 The lab includes three photos and three videos: two original mysteries and four normalized
 Creative Commons samples. Full source, creator, license, checksum, and transformation
-details are in the [asset manifest](../src/vlm_model_experiment/assets/detective/README.md).
+details are in the [asset manifest](../src/vlm_playground/assets/detective/README.md).
 
 Each run writes durable files under:
 

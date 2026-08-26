@@ -2,7 +2,7 @@ import json
 
 from PIL import Image
 
-from vlm_model_experiment.visual_detective import annotate_and_crop, parse_evidence_regions
+from vlm_playground.visual_detective import annotate_and_crop, parse_evidence_regions
 
 
 def test_parse_evidence_regions_accepts_fenced_json_and_clamps_boxes() -> None:

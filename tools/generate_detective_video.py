@@ -10,8 +10,8 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parents[1]
-OUTPUT = ROOT / "src/vlm_model_experiment/assets/detective/studio_security.mp4"
-POSTER = ROOT / "src/vlm_model_experiment/assets/detective/studio_security_poster.png"
+OUTPUT = ROOT / "src/vlm_playground/assets/detective/studio_security.mp4"
+POSTER = ROOT / "src/vlm_playground/assets/detective/studio_security_poster.png"
 WIDTH, HEIGHT, FPS, DURATION = 960, 540, 12, 10
 
 

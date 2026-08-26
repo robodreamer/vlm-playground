@@ -1,6 +1,6 @@
 from PIL import Image
 
-from vlm_model_experiment.video_detective import build_storyboard, parse_timeline
+from vlm_playground.video_detective import build_storyboard, parse_timeline
 
 
 def test_parse_timeline_accepts_fenced_json() -> None:

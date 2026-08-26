@@ -3,7 +3,7 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [project]
-name = "vlm-model-experiment"
+name = "vlm-playground"
 version = "0.6.0"
 description = "A local, inspectable playground for VLM benchmarks and evidence-grounded visual investigation"
 readme = "README.md"
@@ -37,10 +37,9 @@ webapp = [
 ]
 
 [project.scripts]
-vlm-model-experiment = "vlm_model_experiment.cli:main"
-vlm-webcam = "vlm_model_experiment.webapp:main"
-vlm-detective = "vlm_model_experiment.detective_app:main"
-qwen-vlm = "vlm_model_experiment.cli:main"
+vlm-playground = "vlm_playground.cli:main"
+vlm-webcam = "vlm_playground.webapp:main"
+vlm-detective = "vlm_playground.detective_app:main"
 
 [dependency-groups]
 dev = [

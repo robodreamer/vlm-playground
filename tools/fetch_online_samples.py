@@ -14,8 +14,8 @@ from pathlib import Path
 from PIL import Image, ImageOps
 
 ROOT = Path(__file__).resolve().parents[1]
-OUTPUT = ROOT / "src/vlm_model_experiment/assets/detective"
-USER_AGENT = "vlm-model-experiment/0.6 (local sample asset fetcher)"
+OUTPUT = ROOT / "src/vlm_playground/assets/detective"
+USER_AGENT = "vlm-playground/0.6 (local sample asset fetcher)"
 
 
 @dataclass(frozen=True)

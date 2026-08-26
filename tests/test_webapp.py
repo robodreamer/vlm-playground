@@ -5,9 +5,9 @@ from typing import Any
 import pytest
 from PIL import Image
 
-from vlm_model_experiment import webapp
-from vlm_model_experiment.detector import Detection, DetectorResult
-from vlm_model_experiment.webapp import (
+from vlm_playground import webapp
+from vlm_playground.detector import Detection, DetectorResult
+from vlm_playground.webapp import (
     SUGGESTED_QUESTIONS,
     WebcamSession,
     guard_closed_ice_transport,

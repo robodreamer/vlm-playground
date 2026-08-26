@@ -1,4 +1,4 @@
-# VLM Model Experiment
+# VLM Playground
 
 [![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![License: MIT](https://img.shields.io/badge/code-MIT-22c55e.svg)](LICENSE)
@@ -8,7 +8,7 @@ A local, inspectable playground for open vision-language models: benchmark deter
 image tasks, investigate photos with cited crop-and-zoom evidence, reconstruct videos as
 timestamped storyboards, or narrate a live webcam with object detection.
 
-![Qwen Visual Detective Lab interface](docs/media/detective-lab-overview.jpg)
+![VLM Playground interface](docs/media/detective-lab-overview.jpg)
 
 <p align="center"><em>The actual local Gradio interface running Qwen3.8-27B Q4—not a UI mockup. See <a href="docs/media/PROVENANCE.md">media provenance</a>.</em></p>
 
@@ -79,13 +79,13 @@ checkpoints.
 | Goal | Command | Backend |
 | --- | --- | --- |
 | Photo and video detective UI | `uv run vlm-detective` | Ollama |
-| Latest-Qwen fixture smoke test | `uv run vlm-model-experiment bench-ollama` | Ollama |
-| Transformers fixture benchmark | `uv run vlm-model-experiment bench` | Transformers |
-| Ask about one image | `uv run vlm-model-experiment ask IMAGE PROMPT` | Transformers |
-| Two-pass photo investigation | `uv run vlm-model-experiment investigate IMAGE QUESTION` | Ollama |
+| Latest-Qwen fixture smoke test | `uv run vlm-playground bench-ollama` | Ollama |
+| Transformers fixture benchmark | `uv run vlm-playground bench` | Transformers |
+| Ask about one image | `uv run vlm-playground ask IMAGE PROMPT` | Transformers |
+| Two-pass photo investigation | `uv run vlm-playground investigate IMAGE QUESTION` | Ollama |
 | Live webcam monitor | `uv run vlm-webcam --model gemma4-e2b` | Transformers + RF-DETR |
 
-Run `uv run vlm-model-experiment info` before a comparison to record CUDA availability,
+Run `uv run vlm-playground info` before a comparison to record CUDA availability,
 GPU memory, and package versions. Models are loaded one at a time, and reports retain the
 checkpoint identity, hardware metadata, timings, answers, and strict fixture checks.
 
@@ -156,6 +156,6 @@ Repository code is licensed under [MIT](LICENSE). That license does not relicens
 weights, datasets, downloaded dependencies, or third-party media. The bundled Creative
 Commons samples retain their original licenses and attribution; see
 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) and the
-[asset manifest](src/vlm_model_experiment/assets/detective/README.md).
+[asset manifest](src/vlm_playground/assets/detective/README.md).
 
 Model downloads remain subject to their upstream model cards and licenses.

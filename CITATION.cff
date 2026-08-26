@@ -1,11 +1,11 @@
 cff-version: 1.2.0
 message: "If this repository helps your work, please cite the software and the exact model reports you used."
 type: software
-title: "VLM Model Experiment"
+title: "VLM Playground"
 version: 0.6.0
 date-released: 2026-08-26
 authors:
-  - name: "VLM Model Experiment contributors"
+  - name: "VLM Playground contributors"
 license: MIT
 abstract: "A local, inspectable playground for deterministic VLM smoke tests, evidence-grounded photo investigation, frame-sampled video timelines, and webcam analysis."
 keywords:

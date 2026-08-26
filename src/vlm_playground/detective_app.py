@@ -118,9 +118,9 @@ def build_app(
     .detective-card {border: 1px solid var(--border-color-primary); border-radius: 16px; padding: 8px}
     footer {display:none !important}
     """
-    with gr.Blocks(title="Qwen Visual Detective Lab", theme=gr.themes.Soft(), css=css) as demo:
+    with gr.Blocks(title="VLM Playground", theme=gr.themes.Soft(), css=css) as demo:
         gr.HTML(
-            '<div class="hero"><h1>🔎 Qwen Visual Detective Lab</h1>'
+            '<div class="hero"><h1>🔎 VLM Playground</h1>'
             "<p>Follow clues in a photo or reconstruct events across a video timeline — locally.</p></div>"
         )
         gr.Markdown(
@@ -191,7 +191,7 @@ def build_app(
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Launch the Qwen Visual Detective Lab")
+    parser = argparse.ArgumentParser(description="VLM Playground")
     parser.add_argument("--model", default=LATEST_QWEN_OLLAMA_ALIAS)
     parser.add_argument("--ollama-host", default="http://127.0.0.1:11434")
     parser.add_argument("--context-tokens", type=int, default=8192)

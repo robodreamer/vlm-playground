@@ -2,9 +2,9 @@ from pathlib import Path
 
 from PIL import Image
 
-from vlm_model_experiment.fixtures import BenchmarkCase, create_cases
-from vlm_model_experiment.ollama_runner import resolve_ollama_model
-from vlm_model_experiment.runner import resolve_model, score_response
+from vlm_playground.fixtures import BenchmarkCase, create_cases
+from vlm_playground.ollama_runner import resolve_ollama_model
+from vlm_playground.runner import resolve_model, score_response
 
 
 def test_create_cases(tmp_path: Path) -> None:

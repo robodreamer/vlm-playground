@@ -1,6 +1,6 @@
 from PIL import Image
 
-from vlm_model_experiment.detector import (
+from vlm_playground.detector import (
     Detection,
     annotate_frame,
     build_heatmap,

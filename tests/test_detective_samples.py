@@ -1,4 +1,4 @@
-from vlm_model_experiment.detective_app import PHOTO_EXAMPLES, VIDEO_EXAMPLES
+from vlm_playground.detective_app import PHOTO_EXAMPLES, VIDEO_EXAMPLES
 
 
 def test_bundled_detective_examples_exist() -> None:

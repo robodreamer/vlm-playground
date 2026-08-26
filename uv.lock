@@ -3086,7 +3086,7 @@ wheels = [
 ]
 
 [[package]]
-name = "vlm-model-experiment"
+name = "vlm-playground"
 version = "0.6.0"
 source = { editable = "." }
 dependencies = [

@@ -8,8 +8,8 @@ answers are more important than the aggregate score.
 
 ```bash
 uv sync
-uv run vlm-model-experiment info
-uv run vlm-model-experiment bench
+uv run vlm-playground info
+uv run vlm-playground bench
 ```
 
 Available aliases:
@@ -25,8 +25,8 @@ Available aliases:
 Compare selected models or cases:
 
 ```bash
-uv run vlm-model-experiment bench --models qwen3-vl-4b gemma4-e2b
-uv run vlm-model-experiment bench --models gemma4-e2b --cases ocr
+uv run vlm-playground bench --models qwen3-vl-4b gemma4-e2b
+uv run vlm-playground bench --models gemma4-e2b --cases ocr
 ```
 
 Checkpoint IDs compatible with Transformers' image-to-text auto classes may be passed in
@@ -39,7 +39,7 @@ The official BF16/FP8 27B checkpoint does not fit in 24 GB VRAM. The tested path
 
 ```bash
 ollama pull hf.co/ggml-org/Qwen3.8-27B-GGUF:Q4_K_M
-uv run vlm-model-experiment bench-ollama \
+uv run vlm-playground bench-ollama \
   --output artifacts/qwen3.8-27b-q4.json
 ```
 
@@ -55,7 +55,7 @@ load placement, raw answers, latency, throughput, and memory measurements.
 Before a comparative run:
 
 1. Close unrelated GPU workloads.
-2. Run `uv run vlm-model-experiment info` and record free VRAM.
+2. Run `uv run vlm-playground info` and record free VRAM.
 3. Use the same cases, generation limits, context, backend, and warm/cold-run policy.
 4. Retain the JSON report rather than copying only the pass count.
 

@@ -20,7 +20,7 @@ package versions; it is not a combined license grant.
 Original generated/synthetic detective assets are documented beside the files. Four
 normalized Wikimedia Commons samples retain CC0, CC BY 2.0, or CC BY 3.0 terms. Creator,
 source, license, checksum, and transformation details are recorded in the
-[asset manifest](src/vlm_model_experiment/assets/detective/README.md).
+[asset manifest](src/vlm_playground/assets/detective/README.md).
 
 Public README derivatives made from a completed run are documented in
 [docs/media/PROVENANCE.md](docs/media/PROVENANCE.md). Their source photo and video are
