@@ -11,6 +11,7 @@ import torch
 import transformers
 
 from .fixtures import create_cases
+from .ollama_runner import LATEST_QWEN_OLLAMA_ALIAS, OllamaInferenceResult, OllamaVLMRunner
 from .runner import MODEL_ALIASES, InferenceResult, VLMRunner, resolve_model
 
 
@@ -33,6 +34,21 @@ def _parser() -> argparse.ArgumentParser:
     )
     _add_generation_options(bench)
     bench.add_argument("--output", type=Path)
+
+    ollama_bench = subparsers.add_parser(
+        "bench-ollama", help="Benchmark the latest quantized Qwen model through Ollama"
+    )
+    ollama_bench.add_argument("--model", default=LATEST_QWEN_OLLAMA_ALIAS)
+    ollama_bench.add_argument(
+        "--cases",
+        nargs="+",
+        choices=("ocr", "counting", "chart"),
+        default=["ocr", "counting", "chart"],
+    )
+    ollama_bench.add_argument("--max-new-tokens", type=int, default=64)
+    ollama_bench.add_argument("--context-tokens", type=int, default=4096)
+    ollama_bench.add_argument("--host", default="http://127.0.0.1:11434")
+    ollama_bench.add_argument("--output", type=Path)
 
     ask = subparsers.add_parser("ask", help="Ask a question about a local image")
     ask.add_argument("image", type=Path)
@@ -91,6 +107,18 @@ def _print_result(result: InferenceResult) -> None:
     print(
         f"[{status}] {result.case:<8} {result.elapsed_seconds:>6.2f}s  "
         f"{result.tokens_per_second:>6.1f} tok/s  peak {memory}"
+    )
+    print(f"  {result.response}")
+
+
+def _print_ollama_result(result: OllamaInferenceResult) -> None:
+    status = "PASS" if result.passed else "FAIL" if result.passed is False else "N/A"
+    memory = (
+        f"{result.resident_vram_gib:.2f} GiB" if result.resident_vram_gib is not None else "unknown"
+    )
+    print(
+        f"[{status}] {result.case:<8} {result.elapsed_seconds:>6.2f}s  "
+        f"{result.tokens_per_second:>6.1f} tok/s  resident {memory}"
     )
     print(f"  {result.response}")
 
@@ -159,6 +187,38 @@ def _run_bench(args: argparse.Namespace) -> int:
     return 1 if errors else 0
 
 
+def _run_ollama_bench(args: argparse.Namespace) -> int:
+    run_id = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
+    artifact_dir = Path("artifacts")
+    cases = create_cases(artifact_dir / "fixtures")
+    output = args.output or artifact_dir / f"benchmark-qwen3.8-{run_id}.json"
+    output.parent.mkdir(parents=True, exist_ok=True)
+    runner = OllamaVLMRunner(
+        args.model,
+        host=args.host,
+        context_tokens=args.context_tokens,
+    )
+    runner.check_model()
+    results: list[dict[str, object]] = []
+    for case_name in args.cases:
+        result = runner.run_case(cases[case_name], args.max_new_tokens)
+        results.append(result.to_dict())
+        _print_ollama_result(result)
+    report = {
+        "run_id": run_id,
+        "backend": "ollama",
+        "hardware": _hardware_info(),
+        "model": runner.model_id,
+        "results": results,
+    }
+    output.write_text(json.dumps(report, indent=2) + "\n")
+    passed = sum(result["passed"] is True for result in results)
+    scored = sum(result["passed"] is not None for result in results)
+    print(f"\nScore: {passed}/{scored} exact checks passed")
+    print(f"Report: {output}")
+    return 0
+
+
 def _run_ask(args: argparse.Namespace) -> int:
     if not args.image.is_file():
         raise SystemExit(f"Image not found: {args.image}")
@@ -189,6 +249,8 @@ def main() -> int:
         return 0
     if args.command == "bench":
         return _run_bench(args)
+    if args.command == "bench-ollama":
+        return _run_ollama_bench(args)
     if args.command == "ask":
         return _run_ask(args)
     raise AssertionError(f"Unhandled command: {args.command}")

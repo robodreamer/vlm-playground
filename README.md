@@ -5,10 +5,11 @@ generation latency, throughput, and peak CUDA memory on deterministic image task
 
 See [RESULTS.md](RESULTS.md) for measurements on this machine.
 
-The built-in examples cover Qwen3-VL Instruct and Gemma 4 instruction-tuned checkpoints.
-Checkpoint IDs for other models compatible with Transformers' image-to-text auto classes
-can also be passed directly. Thinking is disabled through the chat template so the short,
-greedy benchmark runs stay deterministic and score only final answers.
+The built-in examples cover Qwen3-VL Instruct, Gemma 4 instruction-tuned checkpoints,
+and the latest Qwen3.8 vision model through Ollama. Checkpoint IDs for other models
+compatible with Transformers' image-to-text auto classes can also be passed directly.
+Thinking is disabled so the short, greedy benchmark runs stay deterministic and score
+only final answers.
 
 Available aliases:
 
@@ -19,6 +20,11 @@ Available aliases:
 | `qwen3-vl-8b` | `Qwen/Qwen3-VL-8B-Instruct` | 17.5 GB | Largest listed Qwen model for a 24 GB GPU |
 | `gemma4-e2b` | `google/gemma-4-E2B-it` | 11.4 GB | Smaller Gemma 4 comparison |
 | `gemma4-e4b` | `google/gemma-4-E4B-it` | 17.9 GB | Stronger Gemma 4 model for a 24 GB GPU |
+
+[Qwen3.8-27B](https://huggingface.co/Qwen/Qwen3.8-27B) is newer than the models above,
+but its official BF16 and FP8 checkpoints do not fit in 24 GB VRAM. The separate Ollama
+path uses [`ggml-org`'s Q4_K_M conversion](https://huggingface.co/ggml-org/Qwen3.8-27B-GGUF)
+of the official weights: about 19 GB for the model plus vision projector at runtime.
 
 Models are loaded one at a time. Downloads are cached by Hugging Face outside this repo.
 The Gemma figures are Google's BF16 inference-planning estimates, including 20% loading
@@ -55,6 +61,19 @@ Run a cross-family comparison:
 ```bash
 uv run vlm-model-experiment bench --models qwen3-vl-4b gemma4-e2b
 ```
+
+### Run the latest Qwen3.8 model
+
+Install Ollama, pull the model and vision projector once, then run the same fixtures:
+
+```bash
+ollama pull hf.co/ggml-org/Qwen3.8-27B-GGUF:Q4_K_M
+uv run vlm-model-experiment bench-ollama
+```
+
+The command uses a 4K context by default so the quantized 27B model remains fully on a
+24 GB GPU. Override it with `--context-tokens` when more memory is available. It reports
+Ollama's resident VRAM rather than PyTorch's peak allocation.
 
 Limit a quick smoke run to one model and one task:
 

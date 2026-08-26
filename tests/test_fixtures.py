@@ -3,6 +3,7 @@ from pathlib import Path
 from PIL import Image
 
 from vlm_model_experiment.fixtures import BenchmarkCase, create_cases
+from vlm_model_experiment.ollama_runner import resolve_ollama_model
 from vlm_model_experiment.runner import resolve_model, score_response
 
 
@@ -48,3 +49,8 @@ def test_resolve_model_alias_or_passthrough() -> None:
     assert resolve_model("gemma4-e2b") == "google/gemma-4-E2B-it"
     assert resolve_model("GEMMA4-E4B") == "google/gemma-4-E4B-it"
     assert resolve_model("some/model") == "some/model"
+
+
+def test_resolve_ollama_model_alias_or_passthrough() -> None:
+    assert resolve_ollama_model("QWEN3.8-27B-Q4") == ("hf.co/ggml-org/Qwen3.8-27B-GGUF:Q4_K_M")
+    assert resolve_ollama_model("custom:model") == "custom:model"

@@ -7,6 +7,31 @@ Test system:
 - Transformers 5.14.1
 - bfloat16 weights, SDPA attention, greedy decoding
 
+## Latest Qwen3.8 local test
+
+Run on 2026-08-26. Qwen3.8-27B was released on 2026-08-14 and is Qwen's latest
+open-weight vision-language model. The full official checkpoint is too large for this
+GPU, so this test used `ggml-org/Qwen3.8-27B-GGUF` at Q4_K_M through Ollama 0.32.5 with
+a 4096-token context and thinking disabled.
+
+| Model | Task | Exact check | Warm latency | Throughput | Resident VRAM |
+| --- | --- | --- | ---: | ---: | ---: |
+| Qwen3.8-27B Q4_K_M | OCR | Pass | 1.60 s | 28.3 tok/s | 17.76 GiB |
+| Qwen3.8-27B Q4_K_M | Counting | Pass | 1.11 s | 46.9 tok/s | 17.76 GiB |
+| Qwen3.8-27B Q4_K_M | Chart | Pass | 1.34 s | 29.0 tok/s | 17.76 GiB |
+
+It passed all three strict checks. Its OCR answer was exactly
+`QWEN-314 $42.75 PAID`, correcting the invoice failure seen in the older Qwen3-VL
+checkpoints. The initial cold request took 15.7 seconds, including a 10.7-second model
+load; the table reports the subsequent warm run.
+
+Reproduce it with:
+
+```bash
+uv run vlm-model-experiment bench-ollama \
+  --output artifacts/qwen3.8-27b-q4.json
+```
+
 ## Gemma 4 comparison
 
 Run on 2026-08-07 with a clean GPU. Both models were placed entirely on `cuda:0` and
