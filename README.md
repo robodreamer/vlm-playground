@@ -96,6 +96,26 @@ and image-search tools, and by llama.cpp's
 The local version deliberately exposes only the safe crop tool; it does not execute code
 or browse the web.
 
+### Visual Detective Lab UI
+
+For a more playful version with ready-to-run media, launch the dedicated Gradio lab:
+
+```bash
+uv sync --extra webapp
+uv run vlm-detective
+```
+
+Open `http://127.0.0.1:7861`. The **Photo detective** starts with an original workshop
+mystery and shows Qwen's chosen crop regions beside its cited finding. The **Video
+timeline** starts with a short original security-camera scene, extracts evenly spaced
+frames, labels them with timestamps, and asks Qwen to produce a structured event timeline.
+Both tabs accept your own uploads, and their annotated images, storyboards, and JSON
+reports are saved under `artifacts/detective_lab/`.
+
+The bundled clip deliberately uses a frame storyboard instead of claiming native video
+understanding. It works with stock Ollama and keeps the full timeline visible to the user;
+true temporal encoding would require a video-aware runtime.
+
 Limit a quick smoke run to one model and one task:
 
 ```bash
@@ -210,10 +230,9 @@ The repository code is MIT licensed. Model weights retain their upstream license
 
 ## More playground directions
 
-- **Video timeline detective:** extract key frames and build an event timeline. True
-  temporal encoding currently needs extra runtime work such as the community
-  [`llama-video`](https://github.com/Cobdog/llama-video) patch; naïvely sending frames is
-  only multi-image analysis.
+- **Native video timeline detective:** the included UI uses a transparent contact-sheet
+  approach. True temporal encoding currently needs extra runtime work such as the
+  community [`llama-video`](https://github.com/Cobdog/llama-video) patch.
 - **Screenshot-to-prototype loop:** have Qwen produce HTML from a UI screenshot, render it
   locally, then ask the model to compare the render against the reference. This needs a
   sandboxed preview boundary before enabling generated code execution.

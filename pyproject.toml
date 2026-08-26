@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "vlm-model-experiment"
-version = "0.5.0"
+version = "0.6.0"
 description = "A small, reproducible local benchmark for vision-language models"
 readme = "README.md"
 requires-python = ">=3.11"
@@ -27,6 +27,7 @@ webapp = [
 [project.scripts]
 vlm-model-experiment = "vlm_model_experiment.cli:main"
 vlm-webcam = "vlm_model_experiment.webapp:main"
+vlm-detective = "vlm_model_experiment.detective_app:main"
 qwen-vlm = "vlm_model_experiment.cli:main"
 
 [dependency-groups]
