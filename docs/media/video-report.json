@@ -1,0 +1,17 @@
+{
+  "question": "Who moved the yellow parcel, where did it end up, and what knocked over the blue mug?",
+  "summary": "A person moved the yellow parcel from the table to a shelf on the left wall. Later, an orange cat jumped onto the table and knocked over the blue mug.",
+  "events": [
+    {
+      "time": "00:01.4 - 00:05.6",
+      "event": "A person in a red shirt approaches the table, picks up the yellow parcel, walks to the left wall, and places it on a shelf.",
+      "evidence": "F2-F5"
+    },
+    {
+      "time": "00:07.0 - 00:09.8",
+      "event": "An orange cat enters from the right, jumps onto the table, and knocks the blue mug off the edge.",
+      "evidence": "F6-F8"
+    }
+  ],
+  "elapsed_seconds": 12.004225196084008
+}

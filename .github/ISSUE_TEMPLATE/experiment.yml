@@ -1,0 +1,31 @@
+name: Experiment proposal
+description: Propose a reproducible model, fixture, UI, or evidence-flow experiment.
+title: "[Experiment]: "
+labels: [experiment]
+body:
+  - type: textarea
+    id: question
+    attributes:
+      label: Question
+      description: What concrete behavior or comparison should the experiment answer?
+    validations:
+      required: true
+  - type: textarea
+    id: method
+    attributes:
+      label: Proposed method
+      description: Models, backend, fixtures/media, controls, metrics, and expected artifact.
+    validations:
+      required: true
+  - type: textarea
+    id: requirements
+    attributes:
+      label: Compute and downloads
+      description: Expected VRAM, checkpoint size, gated assets, credentials, or native tools.
+  - type: textarea
+    id: limits
+    attributes:
+      label: Known limits
+      description: What would this experiment not establish?
+    validations:
+      required: true

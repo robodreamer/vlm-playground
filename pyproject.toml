@@ -5,10 +5,22 @@ build-backend = "hatchling.build"
 [project]
 name = "vlm-model-experiment"
 version = "0.6.0"
-description = "A small, reproducible local benchmark for vision-language models"
+description = "A local, inspectable playground for VLM benchmarks and evidence-grounded visual investigation"
 readme = "README.md"
 requires-python = ">=3.11"
 license = "MIT"
+keywords = ["vision-language-models", "multimodal", "qwen", "gemma", "local-ai"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Environment :: GPU :: NVIDIA CUDA :: 12",
+  "License :: OSI Approved :: MIT License",
+  "Operating System :: POSIX :: Linux",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
 dependencies = [
   "accelerate>=1.10,<2",
   "pillow>=11,<13",

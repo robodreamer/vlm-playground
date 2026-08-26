@@ -1,0 +1,40 @@
+name: Bug report
+description: Report a reproducible problem in a supported or experimental path.
+title: "[Bug]: "
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: "Do not include tokens, private media, or security-sensitive details. Use a private security advisory for vulnerabilities."
+  - type: dropdown
+    id: surface
+    attributes:
+      label: Surface
+      options:
+        - Visual Detective Lab
+        - Benchmark CLI
+        - Webcam monitor
+        - Packaging or setup
+        - Documentation
+    validations:
+      required: true
+  - type: textarea
+    id: behavior
+    attributes:
+      label: What happened?
+      description: Include the command, expected behavior, actual behavior, and smallest reproduction.
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: OS, Python, GPU/VRAM, runtime versions, resolved model ID, dtype or quantization, and context size.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Non-sensitive evidence
+      description: Sanitized traceback, JSON report excerpt, or fixture name. Do not attach private inputs.
