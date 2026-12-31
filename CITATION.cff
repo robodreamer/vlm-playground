@@ -5,7 +5,8 @@ title: "VLM Playground"
 version: 0.6.0
 date-released: 2026-08-26
 authors:
-  - name: "VLM Playground contributors"
+  - given-names: Andy
+    family-names: Park
 license: MIT
 abstract: "A local, inspectable playground for deterministic VLM smoke tests, evidence-grounded photo investigation, frame-sampled video timelines, and webcam analysis."
 keywords:

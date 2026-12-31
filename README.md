@@ -74,6 +74,20 @@ multi-gigabyte downloads. The verified model plus vision projector occupied 17.7
 VRAM with an 8K detective context. No Hugging Face token is required for the listed public
 checkpoints.
 
+### No-model CPU check
+
+These commands verify that the package installs and the CLI runs without Ollama or a GPU.
+They print runtime information and write the deterministic benchmark fixtures.
+
+```bash
+uv sync --group dev
+uv run vlm-playground info
+uv run vlm-playground fixtures --output-dir artifacts/fixtures
+```
+
+`info` reports CUDA availability and package versions. `fixtures` writes the OCR, counting,
+and chart images used by the smoke tests to `artifacts/fixtures/`.
+
 ## What you can run
 
 | Goal | Command | Backend |

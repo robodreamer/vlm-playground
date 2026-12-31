@@ -13,12 +13,14 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v6
+      - uses: actions/checkout@v6
+      - uses: astral-sh/setup-uv@v10.4.2
         with:
           enable-cache: true
       - name: Install locked environment
         run: uv sync --frozen --extra webapp --group dev
+      - name: Validate citation metadata
+        run: uvx cffconvert --validate -i CITATION.cff
       - name: Lint
         run: uv run ruff check .
       - name: Test
